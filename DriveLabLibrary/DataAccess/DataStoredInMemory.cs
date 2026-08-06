@@ -14,9 +14,9 @@ namespace DriveLabLibrary.DataAccess
         {
             DeviceModel newDevice = new DeviceModel
             {
-                Model = model.ToUpper() ?? "UNKNOWN MODEL",
-                SerialNumber = serialNumber.ToUpper() ?? "UNKNOWN SERIAL NUMBER",
-                Type = type.ToUpper() ?? "UNKNOWN TYPE",
+                Model = model.ToUpper(),
+                SerialNumber = serialNumber.ToUpper(),
+                Type = type.ToUpper(),
                 CapacityGB = capacity ?? 0
             };
 

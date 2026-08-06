@@ -1,4 +1,5 @@
-﻿using DriveLabLibrary.DataAccess;
+﻿using DriveLabLibrary.BusinessLogic;
+using DriveLabLibrary.DataAccess;
 using DriveLabLibrary.Models;
 using System;
 using System.Collections.Generic;
@@ -76,24 +77,24 @@ namespace DriveLab
         private static void RegisterNewDevice(DataStoredInMemory dataStorage)
         {
             Console.WriteLine("What is the Model of your device?");
-            string? model = Console.ReadLine();
+            string? model = InputDataValidation.ValidateString(Console.ReadLine());
 
             Console.WriteLine("What is the Serial Number of your device?");
-            string? serialNumber = Console.ReadLine();
+            string? serialNumber = InputDataValidation.ValidateString(Console.ReadLine());
 
             Console.WriteLine("What is your device type?");
-            string? type = Console.ReadLine();
+            string? type = InputDataValidation.ValidateType(Console.ReadLine());
 
             Console.WriteLine("What is the capacity of your device?");
-            int? capacity = int.TryParse(Console.ReadLine(), out int parsedCapacity) ? parsedCapacity : 0;
+            int? capacity = InputDataValidation.ValidateCapacity(Console.ReadLine());
 
+            //All input DATA must be fully validated before beinged passed on for storage
             dataStorage.SaveNewDevice(model, serialNumber, type, capacity);
 
             Console.WriteLine("New device successfully registered!");
             Thread.Sleep(2000);
             Console.Clear();
         }
-
 
         private static void DisplayCurrentDevices(DataStoredInMemory dataStorage)
         {
