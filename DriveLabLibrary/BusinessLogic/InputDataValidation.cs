@@ -1,49 +1,53 @@
-﻿using System;
+﻿using DriveLabLibrary.DataAccess;
+using DriveLabLibrary.Models;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace DriveLabLibrary.BusinessLogic
 {
-    public class InputDataValidation
+    public static class InputDataValidation
     {
-        public static string ValidateString(string dataToValidate)
+        public static bool ValidateString(string dataToValidate, string question)
         {
-            bool stringIsValid = false;
-            while (stringIsValid == false)
+            bool output = false;
+
+            if (dataToValidate.IsWhiteSpace() || string.IsNullOrEmpty(dataToValidate))
             {
-                if (dataToValidate.IsWhiteSpace() || string.IsNullOrEmpty(dataToValidate))
-                {
-                    PromptUserForInput();
-                    dataToValidate = Console.ReadLine();
-                }
-                else
-                {
-                    stringIsValid = true;
-                }
+                PromptUserForInput();
+                output = false;
             }
-            return dataToValidate;
+            else if (question.Contains("type".ToLower()))
+            {
+                output = ValidateType(dataToValidate);
+
+            }
+            else if(question.Contains("capacity".ToLower()))
+            {
+                output = ValidateCapacity(dataToValidate);
+            }
+            else
+            {
+                output = true;
+            }
+
+            return output;
         }
 
-        public static string ValidateType(string type)
+        public static bool ValidateType(string type)
         {
             bool stringIsType = false;
-            string validString = ValidateString(type);
 
-            while (stringIsType == false)
+            if (type.ToLower() == "hdd" || type.ToLower() == "ssd")
             {
-                //TODO - need to fix validation here
-                if (validString.ToLower() == "hdd" || validString.ToLower() == "ssd")
-                {
-                    stringIsType = true;
-                }
-                else
-                {
-                    PromptUserForInput();
-                    type = Console.ReadLine();
-                }
+                stringIsType = true;
+            }
+            else
+            {
+                PromptUserForInput();
             }
 
-            return type.ToUpper();
+            return stringIsType;
         }
 
         private static void PromptUserForInput()
@@ -52,30 +56,21 @@ namespace DriveLabLibrary.BusinessLogic
             Console.WriteLine("Please try again:");
         }
 
-        public static int ValidateCapacity(string capacity)
+        private static bool ValidateCapacity(string capacity)
         {
             //TODO - Need to confirm this works as intended
             bool capacityIsValid = false;
-            int validcapacity = 0;
-            string validString = ValidateString(capacity);
 
-            while (capacityIsValid == false)
+            if (int.TryParse(capacity, out int result) && result > 0)
             {
-                if (int.TryParse(validString, out validcapacity))
-                {
-                    if(validcapacity > 0)
-                    {
-                        capacityIsValid = true;
-                    }
-                }
-                else
-                {
-                    PromptUserForInput();
-                    capacity = Console.ReadLine();
-                }
+                    capacityIsValid = true;
             }
-
-            return validcapacity;
+            else
+            {
+                PromptUserForInput();
+            }
+            
+            return capacityIsValid;
         }
     }
 }

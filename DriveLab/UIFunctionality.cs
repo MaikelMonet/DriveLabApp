@@ -14,7 +14,7 @@ namespace DriveLab
         {
             bool exit = false;
 
-            DataStoredInMemory newStorage = new DataStoredInMemory();
+            DataStoredInMemory newStorage = new();
 
             Console.WriteLine("Welcome to DriveLab!");
 
@@ -51,20 +51,24 @@ namespace DriveLab
             }
         }
 
-        public static void DisplayMenu()
+        private static void DisplayMenu()
         {
+            Console.WriteLine();
+            Console.WriteLine("====================================================");
             Console.WriteLine("Please chose from the following options:");
             Console.WriteLine("1. Register Device");
             Console.WriteLine("2. Start Test");
             Console.WriteLine("3. View Test Results");
             Console.WriteLine("4. View registered devices");
             Console.WriteLine("5. Exit");
+            Console.WriteLine("====================================================");
+            Console.WriteLine();
         }
 
         private static void ExitApplication()
         {
             Console.Clear();
-            Console.WriteLine("Exiting the application...");
+            Console.WriteLine("Exiting ...");
             Console.WriteLine("Thank you for using the application.");
         }
         private static void PromptInvalidChoice()
@@ -76,19 +80,17 @@ namespace DriveLab
 
         private static void RegisterNewDevice(DataStoredInMemory dataStorage)
         {
-            Console.WriteLine("What is the Model of your device?");
-            string? model = InputDataValidation.ValidateString(Console.ReadLine());
+            string? model = AskUserForInput("What is the Model of your device?");
 
-            Console.WriteLine("What is the Serial Number of your device?");
-            string? serialNumber = InputDataValidation.ValidateString(Console.ReadLine());
+            string? serialNumber;
 
-            Console.WriteLine("What is your device type?");
-            string? type = InputDataValidation.ValidateType(Console.ReadLine());
+            serialNumber = CheckSerialNumberAvailability(dataStorage);
 
-            Console.WriteLine("What is the capacity of your device?");
-            int? capacity = InputDataValidation.ValidateCapacity(Console.ReadLine());
+            string? type = AskUserForInput("What is your device type?");
 
-            //All input DATA must be fully validated before beinged passed on for storage
+            string? capacity = AskUserForInput("What is the capacity(GB) of your device? ");
+
+            //All input DATA must be fully validated before being passed on for storage
             dataStorage.SaveNewDevice(model, serialNumber, type, capacity);
 
             Console.WriteLine("New device successfully registered!");
@@ -96,19 +98,73 @@ namespace DriveLab
             Console.Clear();
         }
 
+        private static string CheckSerialNumberAvailability(DataStoredInMemory dataStorage)
+        {
+            bool serialIsInStorage = false;
+
+            string serialNumber;
+            do
+            {
+                serialNumber = AskUserForInput("What is the serial number for your device:");
+
+                if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+                {
+                    Console.WriteLine("This device is already registered");
+                    Console.WriteLine("Please try another");
+                    serialIsInStorage = true;
+                }
+                else
+                {
+                    serialIsInStorage = false;
+                }
+
+            } while (serialIsInStorage);
+
+            return serialNumber;
+        }
+
         private static void DisplayCurrentDevices(DataStoredInMemory dataStorage)
         {
-            Console.Clear();
-            Console.WriteLine("These are the devices currently registered with us: ");
-            Console.WriteLine("====================================================");
-            Console.WriteLine();
-
-            foreach (DeviceModel device in dataStorage.ExposeCurrentMemory())
+            if (dataStorage.ExposeCurrentMemory().Any())
             {
-                Console.WriteLine($"Model: {device.Model}, Serial Number: {device.SerialNumber}, Type: {device.Type}, Capacity: {device.CapacityGB} GB");
-            }
+                Console.Clear();
+                Console.WriteLine("These are the devices currently registered with us: ");
+                Console.WriteLine("====================================================");
+                Console.WriteLine();
 
-            Console.WriteLine();
+                foreach (DeviceModel device in dataStorage.ExposeCurrentMemory())
+                {
+                    Console.WriteLine($"Model: {device.Model} | Serial Number: {device.SerialNumber} | Type: {device.Type} | Capacity: {device.CapacityGB} GB");
+                }
+
+                Console.WriteLine("====================================================");
+                Console.WriteLine();
+            }
+            else
+            {
+                Console.WriteLine("====================================================");
+                Console.WriteLine("There are currently no devices registered with us");
+                Console.WriteLine("Register some please!! ");
+                Console.WriteLine("====================================================");
+                Console.WriteLine();
+                Thread.Sleep(3000);
+                Console.Clear();
+            }
+        }
+
+        private static string AskUserForInput(string question)
+        {
+            string? output = "";
+
+            do
+            {
+                Console.WriteLine($"{question}");
+
+                output = Console.ReadLine();
+
+            } while (InputDataValidation.ValidateString(output!,question) == false);
+
+            return output!;
         }
     }
 }
