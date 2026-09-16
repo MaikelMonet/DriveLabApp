@@ -38,9 +38,12 @@ namespace DriveLab
                         // Handle View Test Results
                         break;
                     case 4:
-                        DisplayCurrentDevices(newStorage);
+                        RemoveDeviceFromStorage(newStorage);
                         break;
                     case 5:
+                        DisplayCurrentDevices(newStorage);
+                        break;
+                    case 6:
                         ExitApplication();
                         exit = true;
                         break;
@@ -48,6 +51,50 @@ namespace DriveLab
                         PromptInvalidChoice();
                         break;
                 }
+            }
+        }
+
+        private static void RemoveDeviceFromStorage(DataStoredInMemory dataStorage)
+        {
+            bool forCreation = false;
+            bool initiateRemoval = false;
+            bool successfullyRemoved = false;
+
+            string? serialNumber = ValidateSerialNumber(dataStorage, forCreation);
+
+            initiateRemoval = ComfirmRemovalChoice();
+
+            if (initiateRemoval == true)
+            {
+                successfullyRemoved = dataStorage.RemoveDeviceFromStorage(serialNumber);
+            }
+
+            FinalizeRemovalProcess(initiateRemoval, successfullyRemoved);
+        }
+
+        private static void FinalizeRemovalProcess(bool goAheadWithRemoval, bool successfullyRemoved)
+        {
+            if (successfullyRemoved == true)
+            {
+                Console.Clear();
+
+                Console.WriteLine("================================");
+                Console.WriteLine("Device was successfully removed!");
+                Console.WriteLine("================================");
+            }
+            else if (goAheadWithRemoval == false)
+            {
+                Console.Clear();
+
+                Console.WriteLine("================================");
+                Console.WriteLine("Cancelling Removal");
+                Console.WriteLine("================================");
+            }
+            else
+            {
+                //TODO a loop is required around here....
+                Console.WriteLine("There was an error with the removal");
+                Console.WriteLine("Please try again");
             }
         }
 
@@ -59,8 +106,9 @@ namespace DriveLab
             Console.WriteLine("1. Register Device");
             Console.WriteLine("2. Start Test");
             Console.WriteLine("3. View Test Results");
-            Console.WriteLine("4. View registered devices");
-            Console.WriteLine("5. Exit");
+            Console.WriteLine("4. Remove available devices");
+            Console.WriteLine("5. View registered devices");
+            Console.WriteLine("6. Exit");
             Console.WriteLine("====================================================");
             Console.WriteLine();
         }
@@ -80,11 +128,11 @@ namespace DriveLab
 
         private static void RegisterNewDevice(DataStoredInMemory dataStorage)
         {
+            bool forCreation = true;
+
             string? model = AskUserForInput("What is the Model of your device?");
 
-            string? serialNumber;
-
-            serialNumber = CheckSerialNumberAvailability(dataStorage);
+            string? serialNumber = ValidateSerialNumber(dataStorage, forCreation);
 
             string? type = AskUserForInput("What is your device type?");
 
@@ -98,27 +146,44 @@ namespace DriveLab
             Console.Clear();
         }
 
-        private static string CheckSerialNumberAvailability(DataStoredInMemory dataStorage)
+        private static string ValidateSerialNumber(DataStoredInMemory dataStorage, bool forCreation)
         {
-            bool serialIsInStorage = false;
-
+            bool AskAgain = false;
             string serialNumber;
+
             do
             {
-                serialNumber = AskUserForInput("What is the serial number for your device:");
-
-                if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+                if (forCreation == true)
                 {
-                    Console.WriteLine("This device is already registered");
-                    Console.WriteLine("Please try another");
-                    serialIsInStorage = true;
+                    serialNumber = AskUserForInput("What is the serial number for your device:");
+
+                    if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+                    {
+                        Console.WriteLine("This device is already registered");
+                        Console.WriteLine("Please try another");
+                        AskAgain = true;
+                    }
+                    else
+                    {
+                        AskAgain = false;
+                    } 
                 }
                 else
                 {
-                    serialIsInStorage = false;
+                    serialNumber = AskUserForInput("What is the corresponding serial number for the device you wish to remove:");
+
+                    if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+                    {
+                        AskAgain = false;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Serial number not found, Please try again");
+                        AskAgain = true;
+                    }
                 }
 
-            } while (serialIsInStorage);
+            } while (AskAgain);
 
             return serialNumber;
         }
@@ -165,6 +230,38 @@ namespace DriveLab
             } while (InputDataValidation.ValidateString(output!,question) == false);
 
             return output!;
+        }
+
+        private static bool ComfirmRemovalChoice()
+        {
+            bool goAheadWithRemoval = false;
+            string? userResponse = "no";
+
+            do
+            {
+                Console.WriteLine("Are you sure you wish to remove the device? yes/no ");
+
+                userResponse = Console.ReadLine()?.Trim();
+
+                if (userResponse?.ToLower() == "no")
+                {
+                    goAheadWithRemoval = false;
+                    break;
+                }
+                else if (userResponse?.ToLower() == "yes")
+                {
+                    goAheadWithRemoval = true;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid response!");
+                } 
+
+            } while (true);
+
+            return goAheadWithRemoval;
+           
         }
     }
 }

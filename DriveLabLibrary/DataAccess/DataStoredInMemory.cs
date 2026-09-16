@@ -12,7 +12,6 @@ namespace DriveLabLibrary.DataAccess
 
         public void SaveNewDevice(string? model, string? serialNumber, string? type, string? capacity)
         {
-            //TODO - Perhaps all data entry validation should occur withing this class...
             DeviceModel newDevice = new DeviceModel
             {
                 Model = model!.ToUpper() ?? "UNKNOWN DEVICE",
@@ -48,6 +47,30 @@ namespace DriveLabLibrary.DataAccess
             }
 
             return output;
+        }
+
+        public bool RemoveDeviceFromStorage(string serialNumber)
+        {
+            bool removed = false;
+
+            // Find the device first without mutating the collection during enumeration
+            DeviceModel? target = null;
+
+            foreach (DeviceModel device in devices)
+            {
+                if (device.SerialNumber == serialNumber)
+                {
+                    target = device;
+                    break;
+                }
+            }
+
+            if (target != null)
+            {
+                removed = devices.Remove(target);
+            }
+
+            return removed;
         }
     }
 }
