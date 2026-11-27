@@ -1,5 +1,6 @@
 ﻿using DriveLabLibrary.DataAccess;
 using DriveLabLibrary.Models;
+using DriveLabLibrary.UILogic;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,7 +9,6 @@ namespace DriveLab
 {
     public class UIFunctionality
     {
-
         public static void BeginProgram()
         {
             bool exit = false;
@@ -47,7 +47,7 @@ namespace DriveLab
                         exit = true;
                         break;
                     default:
-                        PromptInvalidChoice();
+                        UserPrompts.PromptInvalidChoice();
                         break;
                 }
             }
@@ -74,12 +74,6 @@ namespace DriveLab
             Console.WriteLine("Exiting ...");
             Console.WriteLine("Thank you for using the application.");
         }
-        private static void PromptInvalidChoice()
-        {
-            Console.WriteLine("Invalid choice. Please try again.");
-            Thread.Sleep(2000); // Wait for 2 seconds before clearing the console
-            Console.Clear();
-        }
 
         private static void DisplayCurrentDevices(DataStoredInMemory dataStorage)
         {
@@ -90,10 +84,7 @@ namespace DriveLab
                 Console.WriteLine("====================================================");
                 Console.WriteLine();
 
-                foreach (DeviceModel device in dataStorage.ExposeCurrentMemory())
-                {
-                    Console.WriteLine($"Model: {device.Model} | Serial Number: {device.SerialNumber} | Type: {device.Type} | Capacity: {device.CapacityGB} GB");
-                }
+                DisplayData.DisplayRegisteredDevices(dataStorage);
 
                 Console.WriteLine("====================================================");
                 Console.WriteLine();
@@ -109,6 +100,5 @@ namespace DriveLab
                 Console.Clear();
             }
         }
-
     }
 }

@@ -1,8 +1,9 @@
-﻿using System;
+﻿using DriveLab.UILogic;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace DriveLab.UILogic
+namespace DriveLabLibrary.UILogic
 {
     public static class UserPrompts
     {
@@ -83,6 +84,13 @@ namespace DriveLab.UILogic
         {
             Console.WriteLine("You have not provided a valid input");
             Console.WriteLine("Please try again:");
+        }
+
+        public static void PromptInvalidChoice()
+        {
+            Console.WriteLine("Invalid choice. Please try again.");
+            Thread.Sleep(2000); // Wait for 2 seconds before clearing the console
+            Console.Clear();
         }
     }
 }
