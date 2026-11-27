@@ -1,4 +1,5 @@
 ﻿using DriveLab.UILogic;
+using DriveLabLibrary.DataAccess;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +8,7 @@ namespace DriveLabLibrary.UILogic
 {
     public static class UserPrompts
     {
-        public static bool ComfirmRemovalChoice()
+        public static bool ConfirmRemovalChoice()
         {
             bool goAheadWithRemoval = false;
             string? userResponse = "no";
@@ -39,6 +40,30 @@ namespace DriveLabLibrary.UILogic
 
         }
 
+        public static int AskForIformationToUpdate()
+        {
+            bool validChoice = false;
+            int choice = 0;
+
+            //TODO - test this!
+            while (validChoice == false)
+            {
+                DisplayMenus.DisplayDevicePropertyMenu();
+
+                choice = int.TryParse(Console.ReadLine(), out choice) ? choice : 0;
+
+                if (choice < 0 || choice > 3)
+                {
+                    UserPrompts.PromptInvalidChoice();
+                }
+                else
+                {
+                    validChoice = true;
+                }
+            }
+
+            return choice;
+        }
         public static void FinalizeRemovalProcess(bool goAheadWithRemoval, bool successfullyRemoved)
         {
             if (successfullyRemoved == true)
@@ -92,5 +117,6 @@ namespace DriveLabLibrary.UILogic
             Thread.Sleep(2000); // Wait for 2 seconds before clearing the console
             Console.Clear();
         }
+
     }
 }

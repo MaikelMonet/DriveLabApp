@@ -53,7 +53,6 @@ namespace DriveLab.UILogic
 
         private static bool ValidateCapacity(string capacity)
         {
-            //TODO - Need to confirm this works as intended
             bool capacityIsValid = false;
 
             if (int.TryParse(capacity, out int result) && result > 0)

@@ -19,9 +19,7 @@ namespace DriveLab
 
             while (exit == false)
             {
-                DisplayMenu();
-
-                Console.Write("Enter your choice: ");
+                DisplayMenus.DisplayStartMenu();
 
                 int choice = int.TryParse(Console.ReadLine(), out choice) ? choice : 0;
 
@@ -37,12 +35,15 @@ namespace DriveLab
                         // Handle View Test Results
                         break;
                     case 4:
-                        DataManipulation.RemoveDeviceFromStorage(newStorage);
+                        DataManipulation.InitiateRemovalOfDeviceFromStorage(newStorage);
                         break;
                     case 5:
                         DisplayCurrentDevices(newStorage);
                         break;
                     case 6:
+                        DataManipulation.UpdateExistingDeviceInformation(newStorage);
+                        break;
+                    case 7:
                         ExitApplication();
                         exit = true;
                         break;
@@ -51,21 +52,6 @@ namespace DriveLab
                         break;
                 }
             }
-        }
-
-        private static void DisplayMenu()
-        {
-            Console.WriteLine();
-            Console.WriteLine("====================================================");
-            Console.WriteLine("Please chose from the following options:");
-            Console.WriteLine("1. Register Device");
-            Console.WriteLine("2. Start Test");
-            Console.WriteLine("3. View Test Results");
-            Console.WriteLine("4. Remove available devices");
-            Console.WriteLine("5. View registered devices");
-            Console.WriteLine("6. Exit");
-            Console.WriteLine("====================================================");
-            Console.WriteLine();
         }
 
         private static void ExitApplication()

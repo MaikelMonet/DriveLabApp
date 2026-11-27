@@ -15,5 +15,20 @@ namespace DriveLabLibrary.UILogic
                 Console.WriteLine($"Model: {device.Model} | Serial Number: {device.SerialNumber} | Type: {device.Type} | Capacity: {device.CapacityGB} GB");
             }
         }
+
+        // TODO - test this!
+        public static void DisplayDeviceInformation(DataStoredInMemory dataStorage, string serialNumber)
+        {
+            DeviceModel device = dataStorage.ExposeCurrentMemory().First(x => x.SerialNumber == serialNumber);
+
+            if (device != null)
+            {
+                Console.WriteLine($"Model: {device.Model} | Serial Number: {device.SerialNumber} | Type: {device.Type} | Capacity: {device.CapacityGB} GB");
+            }
+            else
+            {
+                Console.WriteLine("There was an error!");
+            }
+        }
     }
 }
