@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace DriveLabLibrary.BusinessLogic
+namespace DriveLab.UILogic
 {
     public static class InputDataValidation
     {
@@ -14,7 +14,7 @@ namespace DriveLabLibrary.BusinessLogic
 
             if (dataToValidate.IsWhiteSpace() || string.IsNullOrEmpty(dataToValidate))
             {
-                PromptUserForInput();
+                UserPrompts.PromptUserForInput();
                 output = false;
             }
             else if (question.Contains("type".ToLower()))
@@ -44,16 +44,10 @@ namespace DriveLabLibrary.BusinessLogic
             }
             else
             {
-                PromptUserForInput();
+                UserPrompts.PromptUserForInput();
             }
 
             return stringIsType;
-        }
-
-        private static void PromptUserForInput()
-        {
-            Console.WriteLine("You have not provided a valid input");
-            Console.WriteLine("Please try again:");
         }
 
         private static bool ValidateCapacity(string capacity)
@@ -67,7 +61,7 @@ namespace DriveLabLibrary.BusinessLogic
             }
             else
             {
-                PromptUserForInput();
+                UserPrompts.PromptUserForInput();
             }
             
             return capacityIsValid;

@@ -1,5 +1,4 @@
-﻿using DriveLabLibrary.BusinessLogic;
-using DriveLabLibrary.DataAccess;
+﻿using DriveLabLibrary.DataAccess;
 using DriveLabLibrary.Models;
 using System;
 using System.Collections.Generic;

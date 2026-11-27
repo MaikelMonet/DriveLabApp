@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace DriveLabLibrary.BusinessLogic
+namespace DriveLab.UILogic
 {
     public static class UserPrompts
     {
@@ -77,6 +77,12 @@ namespace DriveLabLibrary.BusinessLogic
             } while (InputDataValidation.ValidateString(output!, question) == false);
 
             return output!;
+        }
+
+        public static void PromptUserForInput()
+        {
+            Console.WriteLine("You have not provided a valid input");
+            Console.WriteLine("Please try again:");
         }
     }
 }
