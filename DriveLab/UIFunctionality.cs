@@ -26,7 +26,7 @@ namespace DriveLab
                 switch (choice)
                 {
                     case 1:
-                        DataManipulation.RegisterNewDevice(newStorage);
+                        DeviceDataHandler.RegisterNewDevice(newStorage);
                         break;
                     case 2:
                         // Handle Start Test
@@ -35,13 +35,13 @@ namespace DriveLab
                         // Handle View Test Results
                         break;
                     case 4:
-                        DataManipulation.InitiateRemovalOfDeviceFromStorage(newStorage);
+                        DeviceDataHandler.BeginRemovalOfDeviceFromStorage(newStorage);
                         break;
                     case 5:
                         DisplayCurrentDevices(newStorage);
                         break;
                     case 6:
-                        DataManipulation.UpdateExistingDeviceInformation(newStorage);
+                        DeviceDataHandler.BeginUpdateOfExistingDeviceInformation(newStorage);
                         break;
                     case 7:
                         ExitApplication();

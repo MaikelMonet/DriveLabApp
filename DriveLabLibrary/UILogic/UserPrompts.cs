@@ -37,10 +37,40 @@ namespace DriveLabLibrary.UILogic
             } while (true);
 
             return goAheadWithRemoval;
-
         }
 
-        public static int AskForIformationToUpdate()
+        public static bool ConfirmUpdateOfDeviceInformation()
+        {
+            bool goAheadWithUpdate = false;
+            string? userResponse = "no";
+
+            do
+            {
+                Console.WriteLine("Are you sure you wish to update this device? yes/no ");
+
+                userResponse = Console.ReadLine()?.Trim();
+
+                if (userResponse?.ToLower() == "no")
+                {
+                    goAheadWithUpdate = false;
+                    break;
+                }
+                else if (userResponse?.ToLower() == "yes")
+                {
+                    goAheadWithUpdate = true;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid response!");
+                }
+
+            } while (true);
+
+            return goAheadWithUpdate;
+        }
+
+        public static int AskForInformationToUpdate()
         {
             bool validChoice = false;
             int choice = 0;
@@ -88,6 +118,34 @@ namespace DriveLabLibrary.UILogic
                 Console.WriteLine("There was an error with the removal");
                 Console.WriteLine("Please try again");
             }
+        }
+
+        public static void FinalizeUpdateProcess(bool goAheadWithUpdate, bool successfullyUpdated)
+        {
+
+            if (successfullyUpdated == true)
+            {
+                Console.Clear();
+
+                Console.WriteLine("================================");
+                Console.WriteLine("Device was successfully updated!");
+                Console.WriteLine("================================");
+            }
+            else if (goAheadWithUpdate == false)
+            {
+                Console.Clear();
+
+                Console.WriteLine("================================");
+                Console.WriteLine("Cancelling Update");
+                Console.WriteLine("================================");
+            }
+            else
+            {
+                //TODO a loop is required around here....
+                Console.WriteLine("There was an error with the update");
+                Console.WriteLine("Please try again");
+            }
+
         }
 
         public static string AskUserForInput(string question)

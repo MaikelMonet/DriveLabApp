@@ -1,10 +1,12 @@
-﻿using DriveLabLibrary.UILogic;
+﻿using DriveLab.UILogic;
+using DriveLabLibrary.Models;
+using DriveLabLibrary.UILogic;
 
 namespace DriveLabLibrary.DataAccess
 {
-    public static class DataManipulation
+    public static class DeviceDataHandler
     {
-        public static void InitiateRemovalOfDeviceFromStorage(DataStoredInMemory dataStorage)
+        public static void BeginRemovalOfDeviceFromStorage(DataStoredInMemory dataStorage)
         {
             bool initiateRemoval = false;
             bool successfullyRemoved = false;
@@ -22,22 +24,25 @@ namespace DriveLabLibrary.DataAccess
         }
 
 
-        public static void UpdateExistingDeviceInformation(DataStoredInMemory dataStorage)
+        public static void BeginUpdateOfExistingDeviceInformation(DataStoredInMemory dataStorage)
         {
             bool initiateUpdate = false;
             bool successfullyUpdated = false;
+            int userChoice = 0;
+            string? newValueToUpdate = "";
 
             string? serialNumber = ValidateSerialNumber(dataStorage, "update");
 
-            //initiateUpdate = UserPrompts.ConfirmRemovalChoice();
+            (userChoice, newValueToUpdate) = PrepareDeviceInformationUpdate(dataStorage, serialNumber);
+
+            initiateUpdate = UserPrompts.ConfirmUpdateOfDeviceInformation();
 
             if (initiateUpdate == true)
             {
-                successfullyUpdated = dataStorage.RemoveDeviceFromStorage(serialNumber);
+                successfullyUpdated = dataStorage.UpdateSerialNumber(serialNumber, userChoice, newValueToUpdate);
             }
 
-            UserPrompts.FinalizeRemovalProcess(initiateUpdate, successfullyUpdated);
-
+            UserPrompts.FinalizeUpdateProcess(initiateUpdate, successfullyUpdated);
         }
 
         public static void RegisterNewDevice(DataStoredInMemory dataStorage)
@@ -103,12 +108,6 @@ namespace DriveLabLibrary.DataAccess
 
                     if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
                     {
-                        DisplayData.DisplayDeviceInformation(dataStorage, serialNumber);
-
-                        int userChoice = UserPrompts.AskForIformationToUpdate();
-
-                        ChooseAttributeToUpdate(userChoice);
-
                         AskAgain = false;
                     }
                     else
@@ -116,7 +115,6 @@ namespace DriveLabLibrary.DataAccess
                         Console.WriteLine("Serial number not found, Please try again");
                         AskAgain = true;
                     }
-
                 }
 
             } while (AskAgain);
@@ -124,24 +122,63 @@ namespace DriveLabLibrary.DataAccess
             return serialNumber;
         }
 
-        private static void ChooseAttributeToUpdate(int choice)
+        private static (int,string) PrepareDeviceInformationUpdate(DataStoredInMemory dataStorage, string serialNumber)
         {
+
+            DisplayData.DisplayDeviceInformation(dataStorage, serialNumber);
+
+            int userChoice = UserPrompts.AskForInformationToUpdate();
+
+            string newValueToUpdate = ChooseAttributeToUpdate(userChoice);
+
+            DisplayData.DisplayDeviceInformation(dataStorage, serialNumber, userChoice, newValueToUpdate);
+
+            return (userChoice, newValueToUpdate);
+        }
+
+        private static string ChooseAttributeToUpdate(int choice)
+        {
+            string newValueToReturn = "";
+
             switch (choice)
             {
                 case 1:
-                    // Handle Model update
+                    newValueToReturn = CaptureNewDeviceModel();
                     break;
                 case 2:
-                    // Handle Storage Type update
+                    newValueToReturn = CaptureNewDeviceStorageType();
                     break;
                 case 3:
-                    // Handle Capacity update
+                    newValueToReturn = CaptureNewDeviceCapacity();
                     break;
                 default:
                     UserPrompts.PromptInvalidChoice();
                     break;
             }
+
+            return newValueToReturn;
         }
 
-}
+        private static string CaptureNewDeviceModel()
+        {
+            string newModel = UserPrompts.AskUserForInput("What is the new model you wish to update to: ");
+
+            return newModel;
+        }
+
+        private static string CaptureNewDeviceStorageType()
+        {
+            string newType= UserPrompts.AskUserForInput("What is the new type you wish to update to: ");
+
+            return newType;
+        }
+
+        private static string CaptureNewDeviceCapacity()
+        {
+            
+            string newCapcity = UserPrompts.AskUserForInput("What is the new capacity you wish to update to: ");
+
+            return newCapcity;
+        }
+    }
 }
