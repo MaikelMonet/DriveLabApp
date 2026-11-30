@@ -72,54 +72,66 @@ namespace DriveLabLibrary.DataAccess
             {
                 if (purpose.Contains("creation"))
                 {
-                    // TODO - Extract to private method "InitiateCreationProcess"
-                    serialNumber = UserPrompts.AskUserForInput("What is the serial number for your device:");
-
-                    if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
-                    {
-                        Console.WriteLine("This device is already registered");
-                        Console.WriteLine("Please try another");
-                        AskAgain = true;
-                    }
-                    else
-                    {
-                        AskAgain = false;
-                    }
+                    InitiateCreationProcess(dataStorage, out AskAgain, out serialNumber);
                 }
                 else if (purpose.Contains("deletion"))
                 {
-                    // TODO - Extract to private method "InitiateDeletionProcess"
-                    serialNumber = UserPrompts.AskUserForInput("What is the corresponding serial number for the device you wish to remove:");
-
-                    if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
-                    {
-                        AskAgain = false;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Serial number not found, Please try again");
-                        AskAgain = true;
-                    }
+                    InitiateDeletionProcess(dataStorage, out AskAgain, out serialNumber);
                 }
                 else if (purpose.Contains("update"))
                 {
-                    // TODO - Extract to private method "InitiateUpdateProcess"
-                    serialNumber = UserPrompts.AskUserForInput("What is the corresponding serial number you wish to update");
-
-                    if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
-                    {
-                        AskAgain = false;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Serial number not found, Please try again");
-                        AskAgain = true;
-                    }
+                    InitiateUpdateProcess(dataStorage, out AskAgain, out serialNumber);
                 }
 
             } while (AskAgain);
 
             return serialNumber;
+        }
+
+        private static void InitiateUpdateProcess(DataStoredInMemory dataStorage, out bool AskAgain, out string serialNumber)
+        {
+            serialNumber = UserPrompts.AskUserForInput("What is the corresponding serial number you wish to update");
+
+            if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+            {
+                AskAgain = false;
+            }
+            else
+            {
+                Console.WriteLine("Serial number not found, Please try again");
+                AskAgain = true;
+            }
+        }
+
+        private static void InitiateDeletionProcess(DataStoredInMemory dataStorage, out bool AskAgain, out string serialNumber)
+        {
+            serialNumber = UserPrompts.AskUserForInput("What is the corresponding serial number for the device you wish to remove:");
+
+            if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+            {
+                AskAgain = false;
+            }
+            else
+            {
+                Console.WriteLine("Serial number not found, Please try again");
+                AskAgain = true;
+            }
+        }
+
+        private static void InitiateCreationProcess(DataStoredInMemory dataStorage, out bool AskAgain, out string serialNumber)
+        {
+            serialNumber = UserPrompts.AskUserForInput("What is the serial number for your device:");
+
+            if (dataStorage.IsSerialNumberAlreadyInStorage(serialNumber))
+            {
+                Console.WriteLine("This device is already registered");
+                Console.WriteLine("Please try another");
+                AskAgain = true;
+            }
+            else
+            {
+                AskAgain = false;
+            }
         }
 
         private static (int,string) PrepareDeviceInformationUpdate(DataStoredInMemory dataStorage, string serialNumber)
